@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#18231f">
+  <title>Sidogiri Expo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="assets/images/sidogiri-expo.png" alt="Logo Sidogiri Expo">
+        <div><strong>SIDOGIRI EXPO</strong><span>POINT OF SALE</span></div>
+      </div>
+      <div class="auth-intro">
+        <span class="auth-kicker">WELCOME BACK</span>
+        <h1 id="authTitle">Masuk ke akun</h1>
+        <p id="authDescription">Silakan masuk untuk menggunakan sistem kasir Sidogiri Expo.</p>
+      </div>
+      <form id="authForm" class="auth-form">
+        <label id="fullNameField" class="auth-field" hidden>Nama lengkap
+          <input id="authFullName" type="text" autocomplete="name" placeholder="Nama lengkap">
+        </label>
+        <label id="usernameField" class="auth-field" hidden>Username
+          <input id="authUsername" type="text" autocomplete="username" placeholder="Contoh: kasir01">
+        </label>
+        <label class="auth-field">Email
+          <input id="authEmail" type="email" autocomplete="email" placeholder="nama@email.com" required>
+        </label>
+        <label class="auth-field">Password
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Minimal 8 karakter" required>
+        </label>
+        <p class="auth-message" id="authMessage" aria-live="polite"></p>
+        <button class="auth-submit" id="authSubmit" type="submit">Masuk</button>
+      </form>
+      <div class="auth-switch">
+        <span id="authSwitchText">Belum punya akun kasir?</span>
+        <button type="button" id="authSwitch">Daftar kasir</button>
+      </div>
+      <p class="auth-footnote">Pendaftaran dari halaman ini hanya membuat akun kasir. Hak administrator diberikan secara terpisah.</p>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Sidogiri Expo">
+        <div class="brand-mark">
+    <img
+        src="assets/images/sidogiri-expo.png"
+        alt="Logo Sidogiri Expo"
+    >
+</div>
+        <div><strong>SIDOGIRI EXPO</strong><small>LANGKAH UNTUK JUALAN</small></div>
+      </a>
+      <div class="nav-label">MENU UTAMA</div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-link" data-page="cashier"><span>▣</span> Kasir / Transaksi</button>
+        <button class="nav-link" data-page="products"><span>◇</span> Produk</button>
+        <button class="nav-link" data-page="inventory"><span>▤</span> Persediaan</button>
+        <button class="nav-link" data-page="transactions"><span>↻</span> Riwayat Transaksi</button>
+        <button class="nav-link" data-page="cashiers"><span>♙</span> Manajemen Kasir</button>
+        <button class="nav-link" data-page="reports"><span>▥</span> Laporan</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><i></i><span>Mode demo · data lokal</span></div>
+        <button class="nav-link" data-page="settings"><span>⚙</span> Pengaturan</button>
+        <div class="profile-mini"><div class="avatar">AD</div><div><b>Admin Expo</b><small>Administrator</small></div><span class="dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+        <div><div class="eyebrow">SIDOGIRI EXPO 2027</div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="date-chip" id="today"></span><span class="signed-user" id="signedUser"></span><button class="secondary logout-button" id="logoutBtn" type="button">Keluar</button></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-row"><div><h2>Ringkasan penjualan</h2><p>Pantau aktivitas penjualan Sidogiri Expo dalam satu tempat.</p></div><button class="primary" data-goto="cashier">＋ Transaksi baru</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total omzet</span><span class="stat-icon">↗</span></div><strong id="statRevenue">Rp0</strong><small class="positive">Akumulasi transaksi demo</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Transaksi selesai</span><span class="stat-icon">▣</span></div><strong id="statTransactions">0</strong><small>Transaksi berhasil</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Produk terjual</span><span class="stat-icon">◇</span></div><strong id="statItems">0</strong><small>Total unit terjual</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Menunggu verifikasi</span><span class="stat-icon">◷</span></div><strong id="statPending">0</strong><small>Pembayaran QRIS / transfer</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Aktivitas penjualan</h3><p>Ringkasan transaksi yang sudah selesai</p></div><span class="soft-tag">Demo</span></div><div class="chart" id="salesChart"><div class="empty-state">Belum ada transaksi. Buat transaksi demo untuk melihat ringkasan.</div></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Metode pembayaran</h3><p>Distribusi pembayaran selesai</p></div></div><div id="paymentSummary" class="payment-summary"><div class="empty-state">Belum ada data pembayaran.</div></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><h3>Transaksi terbaru</h3><p>Aktivitas terakhir pada sistem</p></div><button class="text-button" data-goto="transactions">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Kasir</th><th>Waktu</th><th>Pembayaran</th><th>Total</th><th>Status</th></tr></thead><tbody id="recentTransactions"><tr><td colspan="6" class="empty-cell">Belum ada transaksi.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-cashier">
+        <div class="welcome-row"><div><h2>Kasir / Transaksi</h2><p>Pilih produk, masukkan ke keranjang, lalu proses pembayaran.</p></div><span class="soft-tag live-tag">● Kasir aktif</span></div>
+        <div class="pos-layout">
+          <div class="product-area">
+            <div class="search-row"><label class="search-box"><span>⌕</span><input id="productSearch" placeholder="Cari nama atau kode produk..."></label><select id="categoryFilter"><option value="all">Semua kategori</option></select></div>
+            <div class="product-grid" id="posProducts"></div>
+          </div>
+          <aside class="cart-panel panel">
+            <div class="cart-heading"><div><h3>Keranjang</h3><p><span id="cartCount">0</span> item dipilih</p></div><button class="text-button danger-text" id="clearCart">Kosongkan</button></div>
+            <div class="cart-items" id="cartItems"><div class="cart-empty"><span>▣</span><b>Keranjang masih kosong</b><small>Pilih produk untuk memulai transaksi.</small></div></div>
+            <div class="cart-footer"><div class="total-line"><span>Subtotal</span><b id="cartSubtotal">Rp0</b></div><div class="discount-line"><label for="discountInput">Diskon (Rp)</label><input id="discountInput" type="number" min="0" value="0"></div><div class="total-line grand-total"><span>Total</span><strong id="cartTotal">Rp0</strong></div><button class="primary full" id="checkoutBtn" disabled>Proses pembayaran →</button><small class="muted">Prototype: transaksi tersimpan di browser ini saja.</small></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-products">
+        <div class="welcome-row"><div><h2>Daftar produk</h2><p>Kelola katalog produk dan harga jual.</p></div><button class="primary" id="addProductBtn">＋ Tambah produk</button></div>
+        <article class="panel"><div class="table-toolbar"><label class="search-box"><span>⌕</span><input id="adminProductSearch" placeholder="Cari produk..."></label><span class="soft-tag" id="productCountLabel">0 produk</span></div><div class="table-wrap"><table><thead><tr><th>Produk</th><th>SKU</th><th>Kategori</th><th>Harga jual</th><th>Stok</th><th>Status</th><th></th></tr></thead><tbody id="productTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-inventory">
+        <div class="welcome-row"><div><h2>Persediaan produk</h2><p>Stok pusat seluruh unit Sidogiri Expo.</p></div><button class="primary" id="stockBtn">＋ Penyesuaian stok</button></div>
+        <div class="stats-grid compact-stats"><article class="stat-card"><span>Jenis produk</span><strong id="inventoryKinds">0</strong></article><article class="stat-card"><span>Total unit stok</span><strong id="inventoryUnits">0</strong></article><article class="stat-card"><span>Stok menipis</span><strong id="inventoryLow">0</strong></article></div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>Produk</th><th>SKU</th><th>Kategori</th><th>Stok tersedia</th><th>Kondisi</th></tr></thead><tbody id="inventoryTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="welcome-row"><div><h2>Riwayat transaksi</h2><p>Semua transaksi pada database pusat (data demo lokal).</p></div><button class="secondary" id="exportTransactions">↓ Export CSV</button></div>
+        <article class="panel"><div class="table-toolbar"><label class="search-box"><span>⌕</span><input id="transactionSearch" placeholder="Cari invoice atau kasir..."></label><select id="transactionStatus"><option value="all">Semua status</option><option value="completed">Selesai</option><option value="pending_payment">Menunggu pembayaran</option></select></div><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Kasir</th><th>Tanggal</th><th>Metode</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="transactionTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-cashiers">
+        <div class="welcome-row"><div><h2>Manajemen kasir</h2><p>Daftar petugas yang menggunakan sistem kasir.</p></div><button class="primary" id="addCashierBtn">＋ Tambah kasir</button></div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>Nama kasir</th><th>Username</th><th>Peran</th><th>Status</th><th>Transaksi selesai</th></tr></thead><tbody id="cashierTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-reports">
+        <div class="welcome-row"><div><h2>Laporan penjualan</h2><p>Ringkasan omzet dan metode pembayaran.</p></div><button class="secondary" id="exportReport">↓ Export laporan CSV</button></div>
+        <div class="stats-grid"><article class="stat-card"><span>Omzet selesai</span><strong id="reportRevenue">Rp0</strong></article><article class="stat-card"><span>Jumlah transaksi</span><strong id="reportCount">0</strong></article><article class="stat-card"><span>Rata-rata transaksi</span><strong id="reportAverage">Rp0</strong></article><article class="stat-card"><span>Menunggu pembayaran</span><strong id="reportPending">0</strong></article></div>
+        <article class="panel"><div class="panel-heading"><div><h3>Rekap metode pembayaran</h3><p>Hanya transaksi yang sudah selesai.</p></div></div><div id="reportPayments" class="payment-summary"></div></article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="welcome-row"><div><h2>Pengaturan</h2><p>Informasi identitas toko pada struk.</p></div></div>
+        <article class="panel settings-panel"><label>Nama usaha<input id="storeName" value="SIDOGIRI EXPO"></label><label>Deskripsi<input id="storeDesc" value="Pameran Seni dan Kreativitas Santri"></label><label>Pesan bawah struk<textarea id="receiptFooter">Terima kasih telah mendukung Sidogiri Expo.</textarea></label><button class="primary" id="saveSettings">Simpan pengaturan</button><p class="muted">Pengaturan prototype disimpan di browser. Integrasi Supabase belum aktif.</p></article>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-heading"><div><div class="eyebrow">SIDOGIRI EXPO</div><h2 id="modalTitle">Form</h2></div><button class="close-modal" id="closeModal">×</button></div><div id="modalContent"></div></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
